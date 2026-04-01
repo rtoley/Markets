@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: investing-dashboard-web
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: RECIPIENT_EMAIL
+        sync: false
+      - key: SENDER_EMAIL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: TRADINGVIEW_SECRET
+        sync: false
+
+  - type: cron
+    name: investing-dashboard-0830
+    runtime: python
+    plan: starter
+    schedule: "30 8 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -c "import urllib.request; urllib.request.urlopen('https://investing-dashboard-web.onrender.com/run-dashboard').read()"
+
+  - type: cron
+    name: investing-dashboard-1230
+    runtime: python
+    plan: starter
+    schedule: "30 12 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -c "import urllib.request; urllib.request.urlopen('https://investing-dashboard-web.onrender.com/run-dashboard').read()"
+
+  - type: cron
+    name: investing-dashboard-1530
+    runtime: python
+    plan: starter
+    schedule: "30 15 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -c "import urllib.request; urllib.request.urlopen('https://investing-dashboard-web.onrender.com/run-dashboard').read()"
